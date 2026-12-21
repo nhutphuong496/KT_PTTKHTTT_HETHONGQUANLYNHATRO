@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Khách thuê · Quản lý nhà trọ</title>
+<link rel="icon" href="../asstes/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body data-page="khach-thue" data-root="../" data-title="Khách thuê">
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+
+      <div class="page-head">
+        <div><h1>Khách thuê</h1><p>Hồ sơ người thuê, kể cả người đã trả phòng.</p></div>
+        <div class="actions"><button type="button" class="btn btn-primary" id="btn-add">Thêm khách</button></div>
+      </div>
+      <div class="toolbar">
+        <div class="grow"><input class="input" id="q" type="search" placeholder="Tìm theo tên, số điện thoại, CCCD, biển số xe" aria-label="Tìm khách thuê"></div>
+        <select class="input" id="f-state" aria-label="Lọc khách">
+          <option value="">Tất cả khách</option>
+          <option value="o">Đang ở</option>
+          <option value="khong">Không còn ở</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr>
+            <th>Họ tên</th><th>Điện thoại</th><th>CCCD</th><th>Phòng đang ở</th><th>Biển số xe</th><th><span class="sr-only">Thao tác</span></th>
+          </tr></thead>
+          <tbody id="tenant-rows"></tbody>
+        </table>
+        <div id="empty" class="empty" hidden></div>
+      </div>
+    </main>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<script src="../js/utils.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/domain.js"></script>
+<script src="../js/seed.js"></script>
+<script src="../js/layout.js"></script>
+<script src="../js/khach-thue.js"></script>
+</body>
+</html>
