@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 110" role="img" aria-label="Chưa có dữ liệu">
+  <ellipse cx="80" cy="100" rx="62" ry="6" fill="#E4ECF8"/>
+  <rect x="38" y="14" width="84" height="76" rx="12" fill="#fff" stroke="#9DB6DE" stroke-width="3" stroke-dasharray="7 6"/>
+  <rect x="46" y="22" width="68" height="60" rx="8" fill="#E4ECF8"/>
+  <path d="M62 62l18-14 18 14" fill="none" stroke="#1B4F9C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M67 58v14h26V58" fill="none" stroke="#1B4F9C" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="126" cy="26" r="9" fill="#F5C842"/>
+  <path d="M126 21v6M126 30v.5" stroke="#1B4F9C" stroke-width="2.4" stroke-linecap="round"/>
+</svg>
