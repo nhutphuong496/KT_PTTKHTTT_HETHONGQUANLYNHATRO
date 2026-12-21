@@ -11,6 +11,8 @@
   fAll.checked = p.get('all') === '1';
   fState.value = p.get('state') === 'debt' ? 'debt' : '';
 
+  const tag = (i) => `phòng ${(Domain.room(i.roomId) || {}).ma}, ${fmtMonth(i.thang).toLowerCase()}`;
+
   function filtered() {
     const kw = q.value.trim().toLowerCase();
     return DB.data.invoices
@@ -63,6 +65,7 @@
   /* ---------- Lập hóa đơn hàng loạt ---------- */
   $('#btn-generate').addEventListener('click', () => {
     const res = Domain.generateInvoices(month.value);
+    if (res.created) Log.add('hoadon', 'Lập hóa đơn', `Lập ${res.created} hóa đơn ${fmtMonth(month.value).toLowerCase()}`);
     if (res.created) toast(`Đã lập ${res.created} hóa đơn ${fmtMonth(month.value).toLowerCase()}`);
     else if (res.existed && !res.missing.length) toast('Tháng này đã lập đủ hóa đơn.', 'warn');
     if (res.missing.length) toast(`Chưa có chỉ số điện nước: ${res.missing.join(', ')}`, 'warn');
@@ -123,25 +126,32 @@
       const act = a.dataset.act;
 
       if (act === 'adjust') {
-        inv.phuThu = Number($('#d-pt', m.dlg).value) || 0;
-        inv.giamTru = Number($('#d-gt', m.dlg).value) || 0;
-        inv.ghiChu = $('#d-gc', m.dlg).value.trim();
+        const nv = { phuThu: Number($('#d-pt', m.dlg).value) || 0, giamTru: Number($('#d-gt', m.dlg).value) || 0, ghiChu: $('#d-gc', m.dlg).value.trim() };
+        const ch = Log.diff(inv, nv, { phuThu: 'phụ thu', giamTru: 'giảm trừ', ghiChu: 'lý do' }, { phuThu: fmtMoney, giamTru: fmtMoney });
+        Object.assign(inv, nv);
         Domain.recalc(inv); DB.save(); refresh(); toast('Đã cập nhật hóa đơn');
+        if (ch) Log.add('hoadon', 'Sửa', `Điều chỉnh hóa đơn ${tag(inv)}: ${ch}; tổng mới ${fmtMoney(inv.tong)}`);
       }
       if (act === 'pay') {
         const soTien = Number($('#p-tien', m.dlg).value), ngay = $('#p-ngay', m.dlg).value;
         if (!(soTien > 0) || !ngay) { toast('Nhập số tiền và ngày thu.', 'bad'); return; }
         if (soTien > Domain.debt(inv)) { toast('Số tiền thu lớn hơn số còn nợ.', 'bad'); return; }
-        Domain.addPayment(id, { soTien, ngay, hinhThuc: $('#p-ht', m.dlg).value });
+        const hinhThuc = $('#p-ht', m.dlg).value;
+        Domain.addPayment(id, { soTien, ngay, hinhThuc });
+        Log.add('hoadon', 'Thu tiền', `Thu ${fmtMoney(soTien)} ${tag(inv)} ngày ${fmtDate(ngay)} (${hinhThuc})`);
         refresh(); toast('Đã ghi nhận thu ' + fmtMoney(soTien));
       }
       if (act === 'delpay') {
+        const gone = inv.payments.find((x) => x.id === a.dataset.pay);
+        const snap = gone ? { khoanThu: gone, hoaDon: Domain.snapInvoice(inv) } : null; // chụp trước khi xóa
         inv.payments = inv.payments.filter((x) => x.id !== a.dataset.pay);
+        if (gone) Log.add('hoadon', 'Xóa', `Xóa khoản thu ${fmtMoney(gone.soTien)} (${fmtDate(gone.ngay)}) của hóa đơn ${tag(inv)}`, snap);
         DB.save(); refresh(); toast('Đã xóa khoản thu');
       }
       if (act === 'print') printHTML('Hóa đơn', printHTMLBody(inv));
       if (act === 'delete') {
         if (await confirmDialog('Xóa hóa đơn này? Các khoản thu đã ghi cũng sẽ mất.', { okText: 'Xóa hóa đơn', danger: true })) {
+          Log.add('hoadon', 'Xóa', `Xóa hóa đơn ${tag(inv)}, tổng ${fmtMoney(inv.tong)}`, { hoaDon: Domain.snapInvoice(inv) });
           DB.remove('invoices', id); m.close(); render(); toast('Đã xóa hóa đơn');
         }
       }

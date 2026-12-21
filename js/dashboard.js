@@ -14,22 +14,22 @@
     const debtCount = d.invoices.filter((i) => Domain.debt(i) > 0).length;
     $('#stats').innerHTML = `
       <div class="stat">
-        <div class="stat-label">Phòng đang thuê</div>
+        <div class="stat-top"><img class="stat-icon" src="asstes/icons/door.svg" alt=""><div class="stat-label">Phòng đang thuê</div></div>
         <div class="stat-value">${s.counts.thue}/${s.total}</div>
         <div class="stat-note">Lấp đầy ${s.occupancy}%, còn ${s.counts.trong} phòng trống</div>
       </div>
       <div class="stat">
-        <div class="stat-label">Tiền phòng mỗi tháng</div>
+        <div class="stat-top"><img class="stat-icon" src="asstes/icons/money.svg" alt=""><div class="stat-label">Tiền phòng mỗi tháng</div></div>
         <div class="stat-value">${fmtMoney(s.expectedRent)}</div>
         <div class="stat-note">Từ ${activeCount} hợp đồng đang hiệu lực</div>
       </div>
       <div class="stat">
-        <div class="stat-label">Đã thu trong ${fmtMonth(thisMonth()).toLowerCase()}</div>
+        <div class="stat-top"><img class="stat-icon" src="asstes/icons/wallet.svg" alt=""><div class="stat-label">Đã thu trong ${fmtMonth(thisMonth()).toLowerCase()}</div></div>
         <div class="stat-value">${fmtMoney(s.collected)}</div>
         <div class="stat-note">Tính theo ngày nhận tiền</div>
       </div>
       <div class="stat">
-        <div class="stat-label">Còn phải thu</div>
+        <div class="stat-top"><img class="stat-icon" src="asstes/icons/alert.svg" alt=""><div class="stat-label">Còn phải thu</div></div>
         <div class="stat-value ${s.outstanding > 0 ? 'bad' : ''}">${fmtMoney(s.outstanding)}</div>
         <div class="stat-note">${debtCount ? `${debtCount} hóa đơn chưa thu đủ` : 'Không có công nợ'}</div>
       </div>`;

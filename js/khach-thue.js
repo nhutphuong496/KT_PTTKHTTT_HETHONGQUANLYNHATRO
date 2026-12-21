@@ -4,6 +4,8 @@
   const rows = $('#tenant-rows'), empty = $('#empty');
   const q = $('#q'), fState = $('#f-state');
 
+  const LABELS = { hoTen: 'họ tên', sdt: 'điện thoại', cccd: 'CCCD', ngaySinh: 'ngày sinh', queQuan: 'quê quán', bienSo: 'biển số xe', ghiChu: 'ghi chú' };
+
   function render() {
     const kw = q.value.trim().toLowerCase();
     const list = [...DB.data.tenants]
@@ -20,7 +22,7 @@
       const c = Domain.tenantContract(t.id);
       const r = c && Domain.room(c.roomId);
       return `<tr>
-        <td><strong>${esc(t.hoTen)}</strong>${t.queQuan ? `<span class="cell-sub">${esc(t.queQuan)}</span>` : ''}</td>
+        <td><div class="who"><img class="avatar" src="../asstes/avatar.svg" alt=""><div><strong>${esc(t.hoTen)}</strong>${t.queQuan ? `<span class="cell-sub">${esc(t.queQuan)}</span>` : ''}</div></div></td>
         <td class="num">${esc(t.sdt)}</td>
         <td class="num">${esc(t.cccd) || '<span class="muted">—</span>'}</td>
         <td>${r ? `<span class="badge info">${esc(r.ma)}</span>` : '<span class="muted">Không ở</span>'}</td>
@@ -54,8 +56,14 @@
         <div class="field full"><label for="f-gc">Ghi chú</label><textarea class="input" id="f-gc" name="ghiChu">${esc(t.ghiChu)}</textarea></div>
       </div>`,
       onSubmit: (v) => {
-        if (tenant) { DB.update('tenants', tenant.id, v); toast('Đã cập nhật thông tin ' + v.hoTen); }
-        else { DB.insert('tenants', v); toast('Đã thêm khách ' + v.hoTen); }
+        if (tenant) {
+          const ch = Log.diff(tenant, v, LABELS);
+          DB.update('tenants', tenant.id, v); toast('Đã cập nhật thông tin ' + v.hoTen);
+          Log.add('khach', 'Sửa', `Sửa thông tin khách ${tenant.hoTen}: ${ch || 'không đổi nội dung'}`);
+        } else {
+          DB.insert('tenants', v); toast('Đã thêm khách ' + v.hoTen);
+          Log.add('khach', 'Thêm', `Thêm khách ${v.hoTen}, điện thoại ${v.sdt}`);
+        }
         render();
       },
     });
@@ -63,12 +71,17 @@
 
   async function remove(id) {
     const t = Domain.tenant(id);
-    if (DB.data.contracts.some((c) => c.tenantId === id)) {
-      toast(`${t.hoTen} đã có hợp đồng nên không thể xóa hồ sơ.`, 'warn');
-      return;
+    const im = Domain.impact({ tenantId: id });
+    let msg = `Xóa khách ${t.hoTen}?`;
+    if (im.contracts) {
+      msg += `\n\nKhách này có ${im.contracts} hợp đồng và ${im.invoices} hóa đơn. Tất cả sẽ bị xóa theo.`;
+      if (im.active) msg += `\nPhòng đang thuê sẽ chuyển về trạng thái trống.`;
+      if (im.owed > 0) msg += `\nCòn nợ chưa thu: ${fmtMoney(im.owed)}.`;
     }
-    if (await confirmDialog(`Xóa khách ${t.hoTen}?`, { okText: 'Xóa khách', danger: true })) {
-      DB.remove('tenants', id); render(); toast('Đã xóa ' + t.hoTen);
+    msg += '\n\nKhông thể hoàn tác.';
+    if (await confirmDialog(msg, { okText: 'Xóa khách', danger: true })) {
+      Log.add('khach', 'Xóa', `Xóa khách ${t.hoTen}${im.contracts ? ` (kèm ${im.contracts} hợp đồng, ${im.invoices} hóa đơn)` : ''}`, Domain.snapshotOf({ tenantId: id }));
+      Domain.deleteTenant(id); render(); toast('Đã xóa ' + t.hoTen);
     }
   }
 

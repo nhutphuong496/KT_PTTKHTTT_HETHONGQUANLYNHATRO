@@ -174,6 +174,70 @@ const Domain = (() => {
     DB.save();
   }
 
+  /* ---------- Xóa kèm dữ liệu liên quan ---------- */
+  /** Thống kê những gì sẽ bị xóa theo (để hiện trong hộp xác nhận). */
+  function impact({ tenantId, roomId }) {
+    const contracts = D().contracts.filter((c) => (tenantId ? c.tenantId === tenantId : c.roomId === roomId));
+    const ids = new Set(contracts.map((c) => c.id));
+    const invoices = D().invoices.filter((i) => ids.has(i.contractId));
+    return {
+      contracts: contracts.length,
+      active: contracts.filter((c) => c.trangThai === 'hieuluc').length,
+      invoices: invoices.length,
+      owed: invoices.reduce((s, i) => s + Math.max(0, debt(i)), 0),
+    };
+  }
+
+  function deleteTenant(id) {
+    const ids = new Set(D().contracts.filter((c) => c.tenantId === id).map((c) => c.id));
+    D().invoices = D().invoices.filter((i) => !ids.has(i.contractId));
+    D().contracts = D().contracts.filter((c) => c.tenantId !== id);
+    D().tenants = D().tenants.filter((t) => t.id !== id);
+    DB.save();
+  }
+
+  function deleteRoom(id) {
+    const ids = new Set(D().contracts.filter((c) => c.roomId === id).map((c) => c.id));
+    D().invoices = D().invoices.filter((i) => !ids.has(i.contractId));
+    D().readings = D().readings.filter((r) => r.roomId !== id);
+    D().contracts = D().contracts.filter((c) => c.roomId !== id);
+    D().rooms = D().rooms.filter((r) => r.id !== id);
+    DB.save();
+  }
+
+  /* ---------- Chụp lại dữ liệu trước khi xóa (để ghi vào lịch sử) ---------- */
+  const clone = (x) => JSON.parse(JSON.stringify(x));
+  const snapInvoice = (i) => Object.assign(clone(i), { maPhong: (room(i.roomId) || {}).ma, tenKhach: (tenant(i.tenantId) || {}).hoTen });
+  const snapContract = (c) => Object.assign(clone(c), { maPhong: (room(c.roomId) || {}).ma, tenKhach: (tenant(c.tenantId) || {}).hoTen });
+  const snapReading = (r) => Object.assign(clone(r), { maPhong: (room(r.roomId) || {}).ma });
+
+  /** Bản chụp đầy đủ của một khách hoặc một phòng cùng hợp đồng, hóa đơn (và chỉ số) đi kèm. */
+  function snapshotOf({ tenantId, roomId }) {
+    const contracts = D().contracts.filter((c) => (tenantId ? c.tenantId === tenantId : c.roomId === roomId));
+    const ids = new Set(contracts.map((c) => c.id));
+    const out = {
+      hopDong: contracts.map(snapContract),
+      hoaDon: D().invoices.filter((i) => ids.has(i.contractId)).map(snapInvoice),
+    };
+    if (tenantId) out.khach = clone(tenant(tenantId));
+    else {
+      out.phong = clone(room(roomId));
+      out.chiSo = D().readings.filter((r) => r.roomId === roomId).map(snapReading);
+    }
+    return out;
+  }
+
+  /** Bản chụp toàn bộ dữ liệu nghiệp vụ (dùng khi xóa sạch / nạp mẫu / khôi phục). */
+  function snapshotAll(withSettings) {
+    const out = {
+      phong: clone(D().rooms), khach: clone(D().tenants),
+      hopDong: D().contracts.map(snapContract), hoaDon: D().invoices.map(snapInvoice),
+      chiSo: D().readings.map(snapReading),
+    };
+    if (withSettings) out.caiDat = clone(D().settings);
+    return out;
+  }
+
   /* ---------- Thống kê ---------- */
   function stats() {
     const rooms = D().rooms;
@@ -226,7 +290,8 @@ const Domain = (() => {
     activeContract, tenantContract, roomContracts,
     ROOM_STATUS, roomStatus, sortedRooms,
     CONTRACT_STATE, contractEnd, contractState, contractLabel, billableContracts,
-    createContract, extendContract, endContract,
+    createContract, extendContract, endContract, impact, deleteTenant, deleteRoom,
+    snapInvoice, snapContract, snapshotOf, snapshotAll,
     readingFor, prevReading, saveReading, lastReading,
     paid, debt, recalc, invoiceState, INVOICE_STATE, isOverdue, buildInvoice, generateInvoices, addPayment,
     stats, monthlySeries, todo,

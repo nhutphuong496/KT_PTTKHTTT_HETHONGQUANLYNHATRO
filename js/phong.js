@@ -4,6 +4,9 @@
   const rows = $('#room-rows'), empty = $('#empty');
   const q = $('#q'), fStatus = $('#f-status'), fFloor = $('#f-floor');
 
+  const LABELS = { ma: 'mã phòng', tang: 'tầng', dienTich: 'diện tích', gia: 'giá thuê', coc: 'tiền cọc', tienNghi: 'tiện nghi', suaChua: 'sửa chữa', ghiChu: 'ghi chú' };
+  const FMT = { gia: fmtMoney, coc: fmtMoney, dienTich: (x) => x + ' m²', suaChua: (x) => (x ? 'có' : 'không') };
+
   function fillFloors() {
     const cur = fFloor.value;
     const floors = [...new Set(DB.data.rooms.map((r) => r.tang))].sort((a, b) => a - b);
@@ -75,8 +78,14 @@
           ma: v.ma, tang: v.tang, dienTich: v.dienTich ?? 0, gia: v.gia, coc: v.coc ?? 0,
           tienNghi: v.tienNghi, ghiChu: v.ghiChu, suaChua: rented ? false : !!v.suaChua,
         };
-        if (room) { DB.update('rooms', room.id, patch); toast('Đã cập nhật phòng ' + v.ma); }
-        else { DB.insert('rooms', patch); toast('Đã thêm phòng ' + v.ma); }
+        if (room) {
+          const ch = Log.diff(room, patch, LABELS, FMT);
+          DB.update('rooms', room.id, patch); toast('Đã cập nhật phòng ' + v.ma);
+          Log.add('phong', 'Sửa', `Sửa phòng ${v.ma}: ${ch || 'không đổi nội dung'}`);
+        } else {
+          DB.insert('rooms', patch); toast('Đã thêm phòng ' + v.ma);
+          Log.add('phong', 'Thêm', `Thêm phòng ${v.ma}, tầng ${v.tang}, giá thuê ${fmtMoney(v.gia)}`);
+        }
         fillFloors(); render();
       },
     });
@@ -84,12 +93,17 @@
 
   async function remove(id) {
     const r = Domain.room(id);
-    if (Domain.roomContracts(id).length) {
-      toast(`Phòng ${r.ma} đã có hợp đồng nên không thể xóa. Nếu không cho thuê nữa, hãy đánh dấu "Đang sửa chữa".`, 'warn');
-      return;
+    const im = Domain.impact({ roomId: id });
+    let msg = `Xóa phòng ${r.ma}?`;
+    if (im.contracts) {
+      msg += `\n\nPhòng này có ${im.contracts} hợp đồng và ${im.invoices} hóa đơn (kèm chỉ số điện nước). Tất cả sẽ bị xóa theo.`;
+      if (im.active) msg += `\nPhòng đang có người thuê.`;
+      if (im.owed > 0) msg += `\nCòn nợ chưa thu: ${fmtMoney(im.owed)}.`;
     }
-    if (await confirmDialog(`Xóa phòng ${r.ma}? Thao tác này không hoàn tác được.`, { okText: 'Xóa phòng', danger: true })) {
-      DB.remove('rooms', id); fillFloors(); render(); toast('Đã xóa phòng ' + r.ma);
+    msg += '\n\nKhông thể hoàn tác.';
+    if (await confirmDialog(msg, { okText: 'Xóa phòng', danger: true })) {
+      Log.add('phong', 'Xóa', `Xóa phòng ${r.ma}${im.contracts ? ` (kèm ${im.contracts} hợp đồng, ${im.invoices} hóa đơn)` : ''}`, Domain.snapshotOf({ roomId: id }));
+      Domain.deleteRoom(id); fillFloors(); render(); toast('Đã xóa phòng ' + r.ma);
     }
   }
 

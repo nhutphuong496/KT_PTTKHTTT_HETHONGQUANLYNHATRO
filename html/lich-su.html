@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lịch sử · Quản lý nhà trọ</title>
+<link rel="icon" href="../asstes/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/base.css">
+<link rel="stylesheet" href="../css/layout.css">
+<link rel="stylesheet" href="../css/components.css">
+</head>
+<body data-page="lich-su" data-root="../" data-title="Lịch sử">
+<div class="shell">
+  <aside class="sidebar" id="sidebar" aria-label="Điều hướng chính"></aside>
+  <div class="main">
+    <header class="topbar" id="topbar"></header>
+    <main class="page" id="page">
+      <div class="page-head">
+        <div><h1>Lịch sử hoạt động</h1><p>Mọi thao tác trong hệ thống được ghi lại tự động. Bản ghi <strong>không thể sửa hoặc xóa</strong>.</p></div>
+        <div class="actions"><span class="badge mute" id="total"></span><button type="button" class="btn" id="btn-csv">Xuất CSV</button></div>
+      </div>
+      <div class="toolbar">
+        <div class="grow"><input class="input" id="q" type="search" placeholder="Tìm trong nội dung (tên khách, mã phòng, mã hợp đồng...)" aria-label="Tìm lịch sử"></div>
+        <select class="input" id="f-type" aria-label="Lọc theo nhóm">
+          <option value="">Mọi nhóm</option>
+          <option value="phong">Phòng</option>
+          <option value="khach">Khách thuê</option>
+          <option value="hopdong">Hợp đồng</option>
+          <option value="diennuoc">Điện nước</option>
+          <option value="hoadon">Hóa đơn</option>
+          <option value="caidat">Cài đặt</option>
+        </select>
+        <label class="sr-only" for="f-from">Từ ngày</label><input class="input" type="date" id="f-from" title="Từ ngày">
+        <label class="sr-only" for="f-to">Đến ngày</label><input class="input" type="date" id="f-to" title="Đến ngày">
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead><tr><th>Thời gian</th><th>Nhóm</th><th>Hành động</th><th>Nội dung</th></tr></thead>
+          <tbody id="log-rows"></tbody>
+        </table>
+        <div id="empty" class="empty" hidden></div>
+      </div>
+      <div class="actions" style="justify-content:center;margin-top:16px"><button type="button" class="btn" id="btn-more" hidden>Xem thêm</button></div>
+</main>
+  </div>
+</div>
+<div class="scrim" id="scrim"></div>
+<script src="../js/utils.js"></script>
+<script src="../js/storage.js"></script>
+<script src="../js/history.js"></script>
+<script src="../js/domain.js"></script>
+<script src="../js/seed.js"></script>
+<script src="../js/layout.js"></script>
+<script src="../js/lich-su.js"></script>
+</body>
+</html>

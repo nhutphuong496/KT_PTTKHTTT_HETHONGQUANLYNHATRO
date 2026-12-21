@@ -12,8 +12,9 @@ const Seed = {
       giaDien: 3500, giaNuoc: 15000, phiInternet: 50000, phiRac: 20000, phiXe: 50000,
     };
     const data = {
-      settings: st, rooms: [], tenants: [], contracts: [], readings: [], invoices: [], seq: { contract: 0 },
+      settings: st, rooms: [], tenants: [], contracts: [], readings: [], invoices: [], history: [], seq: { contract: 0 },
     };
+    const H = (time, loai, hanhDong, moTa) => data.history.push({ id: DB.uid('ls'), time, loai, hanhDong, moTa });
 
     /* Phòng: mã, tầng, m², giá thuê, tiện nghi */
     const roomDefs = [
@@ -77,6 +78,7 @@ const Seed = {
       };
       data.contracts.push(c);
       gen.push({ c, idx });
+      H(start + 'T08:30:00', 'hopdong', 'Thêm', `Tạo hợp đồng ${c.ma} phòng ${ma} cho ${tenants[ti].hoTen}: ${soThang} tháng từ ${fmtDate(start)}, giá ${fmtMoney(c.gia)}, cọc ${fmtMoney(c.coc)}`);
     });
 
     /* Chỉ số điện nước từ tối đa 5 tháng trước đến tháng này + hóa đơn các tháng đã qua */
@@ -110,8 +112,13 @@ const Seed = {
           inv.payments.push({ id: DB.uid('pay'), soTien: Math.round(inv.tong / 2 / 1000) * 1000, ngay: clamp(`${cm}-08`), hinhThuc: 'Tiền mặt' });
         }
         data.invoices.push(inv);
+        const maPhong = data.rooms.find((x) => x.id === c.roomId).ma;
+        H(inv.ngayTao + 'T08:00:00', 'hoadon', 'Lập hóa đơn', `Lập hóa đơn phòng ${maPhong}, ${fmtMonth(thang).toLowerCase()}: ${fmtMoney(inv.tong)}`);
+        inv.payments.forEach((pm) => H(pm.ngay + 'T10:00:00', 'hoadon', 'Thu tiền', `Thu ${fmtMoney(pm.soTien)} phòng ${maPhong}, ${fmtMonth(thang).toLowerCase()} (${pm.hinhThuc})`));
       }
     });
+    const now = new Date();
+    H(`${today}T${pad(now.getHours())}:${pad(now.getMinutes())}:00`, 'caidat', 'Khởi tạo', 'Nạp bộ dữ liệu mẫu để dùng thử hệ thống');
     return data;
   },
 };

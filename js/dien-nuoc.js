@@ -65,6 +65,8 @@
     if (error) { toast(error, 'bad'); return; }
     if (!toSave.length) { toast('Chưa có chỉ số nào để lưu.', 'warn'); return; }
     toSave.forEach(([roomId, v]) => Domain.saveReading(roomId, thang, v));
+    Log.add('diennuoc', 'Nhập chỉ số', `Lưu chỉ số ${fmtMonth(thang).toLowerCase()}: ` + toSave.map(([id, v]) =>
+      `${Domain.room(id).ma} (điện ${fmtNum(v.dienCu)} → ${fmtNum(v.dienMoi)}, nước ${fmtNum(v.nuocCu)} → ${fmtNum(v.nuocMoi)})`).join('; '));
     toast(`Đã lưu chỉ số ${toSave.length} phòng`);
     render();
   }

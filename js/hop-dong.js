@@ -129,6 +129,8 @@
           }).id;
         }
         const c = Domain.createContract({ ...v, tenantId });
+        if (v.tenantId === '__new__') Log.add('khach', 'Thêm', `Thêm khách ${v.ntHoTen}, điện thoại ${v.ntSdt} (tạo cùng hợp đồng)`);
+        Log.add('hopdong', 'Thêm', `Tạo hợp đồng ${c.ma} phòng ${room.ma} cho ${Domain.tenant(tenantId).hoTen}: ${c.soThang} tháng từ ${fmtDate(c.ngayBatDau)}, giá ${fmtMoney(c.gia)}, cọc ${fmtMoney(c.coc)}`);
         toast(`Đã tạo hợp đồng ${c.ma} cho phòng ${room.ma}`);
         render();
       },
@@ -142,9 +144,10 @@
     const r = Domain.room(c.roomId) || {}, t = Domain.tenant(c.tenantId) || {};
     const st = Domain.contractState(c);
     const svc = [];
-    if (c.dichVu.internet) svc.push('Internet');
-    if (c.dichVu.rac) svc.push('Rác, vệ sinh');
-    if (c.dichVu.soXe > 0) svc.push(`Gửi ${c.dichVu.soXe} xe`);
+    const ic = (f, text) => `<span><img src="../asstes/icons/${f}.svg" alt="">${esc(text)}</span>`;
+    if (c.dichVu.internet) svc.push(ic('wifi', 'Internet'));
+    if (c.dichVu.rac) svc.push(ic('trash', 'Rác, vệ sinh'));
+    if (c.dichVu.soXe > 0) svc.push(ic('bike', `Gửi ${c.dichVu.soXe} xe`));
     const invs = DB.data.invoices.filter((i) => i.contractId === c.id);
     const owed = invs.reduce((s, i) => s + Math.max(0, Domain.debt(i)), 0);
     const active = c.trangThai === 'hieuluc';
@@ -162,7 +165,7 @@
         <dt>Giá thuê</dt><dd class="num">${fmtMoney(c.gia)} mỗi tháng, thu vào ngày ${c.ngayThu}</dd>
         <dt>Tiền cọc</dt><dd class="num">${fmtMoney(c.coc)}</dd>
         <dt>Chỉ số đầu</dt><dd class="num">Điện ${fmtNum(c.dienDau)} kWh, nước ${fmtNum(c.nuocDau)} m³</dd>
-        <dt>Dịch vụ</dt><dd>${svc.length ? esc(svc.join(', ')) : 'Không có'}</dd>
+        <dt>Dịch vụ</dt><dd>${svc.length ? `<div class="svc-list">${svc.join('')}</div>` : 'Không có'}</dd>
         ${c.ghiChu ? `<dt>Điều khoản thêm</dt><dd>${esc(c.ghiChu)}</dd>` : ''}
         ${!active ? `<dt>Trả phòng</dt><dd>${fmtDate(c.ngayKetThuc)}</dd>
           <dt>Hoàn cọc</dt><dd class="num">${fmtMoney(c.cocHoan)}${c.khauTru ? ` (khấu trừ ${fmtMoney(c.khauTru)})` : ''}${c.ghiChuTra ? `<span class="cell-sub">${esc(c.ghiChuTra)}</span>` : ''}</dd>` : ''}
@@ -190,7 +193,9 @@
         <div class="field"><label for="x-gia">Giá thuê mới (₫)</label><input class="input" id="x-gia" name="gia" type="number" min="0" step="10000" required value="${c.gia}"></div>
       </div>`,
       onSubmit: (v) => {
+        const oldEnd = fmtDate(Domain.contractEnd(c)), oldGia = c.gia;
         Domain.extendContract(id, v.them, v.gia);
+        Log.add('hopdong', 'Gia hạn', `Gia hạn ${c.ma} thêm ${v.them} tháng (hết hạn ${oldEnd} → ${fmtDate(Domain.contractEnd(Domain.contract(id)))})${oldGia !== v.gia ? `, giá thuê ${fmtMoney(oldGia)} → ${fmtMoney(v.gia)}` : ''}`);
         toast(`Đã gia hạn ${c.ma} đến ${fmtDate(Domain.contractEnd(Domain.contract(id)))}`);
         render();
       },
@@ -220,6 +225,7 @@
       onSubmit: (v) => {
         if (v.ngayKetThuc < c.ngayBatDau) { toast('Ngày trả phòng không thể trước ngày bắt đầu hợp đồng.', 'bad'); return false; }
         Domain.endContract(id, { ngayKetThuc: v.ngayKetThuc, khauTru: v.khauTru || 0, ghiChuTra: v.ghiChuTra });
+        Log.add('hopdong', 'Trả phòng', `Trả phòng ${r.ma} (${c.ma}) ngày ${fmtDate(v.ngayKetThuc)}, hoàn cọc ${fmtMoney(Domain.contract(id).cocHoan)}${v.khauTru ? `, khấu trừ ${fmtMoney(v.khauTru)}` : ''}`);
         toast(`Đã trả phòng ${r.ma}. Phòng chuyển sang trạng thái trống.`);
         render();
       },

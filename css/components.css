@@ -215,3 +215,26 @@ dialog.modal { border-radius: 18px; }
 a.list-row { color: inherit; text-decoration: none; border-radius: 8px; }
 a.list-row:hover { background: #F5F8FC; }
 .stat-value { letter-spacing: -.01em; }
+
+/* ===== Dùng asset hình ảnh ===== */
+.empty::before {
+  content: ""; display: block; width: 150px; height: 104px; margin: 0 auto 14px;
+  background: url("../asstes/empty.svg") center / contain no-repeat;
+}
+.hero { display: flex; align-items: center; gap: 22px; }
+.hero-img { width: 190px; height: auto; flex: none; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; flex: none; }
+.who { display: flex; align-items: center; gap: 10px; }
+.stat-top { display: flex; align-items: center; gap: 8px; }
+.stat-icon { width: 22px; height: 22px; flex: none; }
+.svc-list { display: flex; gap: 14px; flex-wrap: wrap; }
+.svc-list span { display: inline-flex; align-items: center; gap: 5px; }
+.svc-list img { width: 18px; height: 18px; }
+@media (max-width: 760px) { .hero-img { display: none; } }
+
+/* ===== Lịch sử: xem bản lưu chi tiết ===== */
+.hist-item { border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; margin-bottom: 8px; background: #fff; }
+.hist-item summary { cursor: pointer; font-weight: 600; }
+.hist-item .kv { margin-top: 10px; }
+.hist-meta { color: var(--ink-soft); margin-bottom: 4px; }
+.has-detail { display: block; margin-top: 6px; }
