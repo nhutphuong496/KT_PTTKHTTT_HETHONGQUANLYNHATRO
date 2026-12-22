@@ -7,8 +7,8 @@ const Seed = {
     const today = todayISO();
     const clamp = (iso) => (iso > today ? today : iso);
     const st = {
-      tenNhaTro: 'Nhà Trọ Phương Thái Phước', tenChu: 'Nguyễn Văn Phát', diaChi: '12 Nguyễn Trãi, Phường 1',
-      sdt: '0901 234 567', nganHang: 'Vietcombank – 0123456789 – NGUYEN VAN PHAT',
+      tenNhaTro: 'Nhà Trọ Phương Thái Phước', tenChu: 'Huỳnh Phương', diaChi: '12 Nguyễn Trãi, Phường 1',
+      sdt: '0901 234 567', nganHang: 'Vietcombank – 0123456789 – HUYNH PHUONG',
       giaDien: 3500, giaNuoc: 15000, phiInternet: 50000, phiRac: 20000, phiXe: 50000,
     };
     const data = {
@@ -39,15 +39,16 @@ const Seed = {
 
     /* Khách thuê */
     const tenantDefs = [
-      ['Nguyễn Văn An', '0912000101', '079200000101', '1998-03-14', 'Cần Thơ', '65B1-123.45'],
-      ['Trần Thị Bích Ngọc', '0912000102', '079200000102', '2000-07-02', 'Đồng Tháp', '65H1-222.18'],
-      ['Lê Hoàng Cường', '0912000103', '079200000103', '1996-11-21', 'An Giang', '67B2-045.67'],
-      ['Phạm Minh Dũng', '0912000104', '079200000104', '1999-01-30', 'Long An', '62K1-310.02'],
-      ['Võ Thanh Hà', '0912000105', '079200000105', '2001-05-09', 'Tiền Giang', ''],
-      ['Đặng Quốc Huy', '0912000106', '079200000106', '1997-09-18', 'Bình Dương', '61B3-778.90'],
-      ['Bùi Thu Trang', '0912000107', '079200000107', '2002-12-25', 'Đồng Nai', '60F1-456.31'],
-      ['Hồ Minh Khoa', '0912000108', '079200000108', '1995-04-06', 'Quảng Ngãi', '76B1-909.09'],
-      ['Ngô Thị Lan', '0912000109', '079200000109', '2000-08-12', 'Bến Tre', ''],
+      ['Huỳnh Nhựt Phương', '0912000101', '079200000101', '1998-03-14', 'Cần Thơ', '84B1-125.48'],
+      ['Tô Quốc Thái', '0912000102', '079200000102', '2000-07-02', 'Đồng Tháp', '84L1-222.18'],
+      ['Thái Gia Bảo', '0912000103', '079200000103', '1996-11-21', 'An Giang', '84AA-045.67'],
+      ['Phạm Phan Phong Phú', '0912000104', '079200000104', '1999-01-30', 'Long An', '84K1-310.02'],
+      ['Trần Thanh Phước', '0912000105', '079200000105', '2001-05-09', 'Tiền Giang', ''],
+      ['Nguyễn Khởi Vinh', '0912000106', '079200000106', '1997-09-18', 'Bình Dương', '84B2-778.90'],
+      ['Nguyễn Lê Thanh Phú', '0912000107', '079200000107', '2002-12-25', 'Đồng Nai', '64B1-456.31'],
+      ['Trần Ngọc Thái', '0912000108', '079200000108', '1995-04-06', 'Quảng Ngãi', '84AH-909.09'],
+      ['Kiên Trung Chến', '0912000109', '079200000109', '2000-08-12', 'Bến Tre', ''],
+      ['Nguyễn Tuấn Kiệt', '0123456789', '', '', '', '84D1-123.45'],
     ];
     const tenants = tenantDefs.map(([hoTen, sdt, cccd, ngaySinh, queQuan, bienSo]) => {
       const t = { id: DB.uid('kh'), hoTen, sdt, cccd, ngaySinh, queQuan, bienSo, ghiChu: '' };

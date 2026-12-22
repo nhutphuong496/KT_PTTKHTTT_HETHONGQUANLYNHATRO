@@ -128,7 +128,7 @@ textarea.input { resize: vertical; min-height: 68px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .swatch { width: 20px; height: 14px; border-radius: 4px; border: 2px solid var(--plate); display: inline-block; }
 .swatch.rent { background: var(--plate); }
-.swatch.empty { background: #fff; }
+.swatch.vacant { background: #fff; }
 .swatch.repair { background: repeating-linear-gradient(135deg, #D6D9D2 0 4px, #E7E9E3 4px 8px); border-color: #98A094; }
 .swatch.debt { width: 11px; height: 11px; border-radius: 50%; background: var(--amber-dot); border: 0; }
 
